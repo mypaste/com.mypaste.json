@@ -1,8 +1,10 @@
 # JSON 编辑器
 
-MyPaste extension `com.mypaste.json` (version `3.7.0`).
+MyPaste extension `com.mypaste.json` (version `3.9.0`).
 
-只在正文是 JSON 对象或数组时出现的 JSON 编辑器：在页面内用 Prettier 排版 JSON，两侧都是可编辑、带行号与语法高亮的代码面板，右侧实时预览左侧，任何一侧都在出错的位置标出错误，说明写在面板下方。美化、压缩、折叠、XML、TypeScript 与复制齐全；折叠把嵌套结构收成一行、可再展开，「保留转义」开关决定结果里 `\uXXXX` 与 `\/` 是否还原；粘贴 URL 参数、XML 或 YAML 转换后写在右侧。Prettier 内置于页面，不需要 Node，不联网，复制由宿主执行。
+只在正文是 JSON 对象或数组时出现的 JSON 编辑器：打开先看到可折叠的树，点键展开或折叠，点「原始数据」回到可编辑正文。在页面内用 Prettier 排版 JSON，两侧都是可编辑、带行号与语法高亮的代码面板，右侧实时预览左侧，出错的位置两侧都会标出错误，说明写在面板下方。美化、压缩、折叠、XML、TypeScript 与复制齐全；折叠把嵌套结构收成一行，「保留转义」开关决定结果里 `\uXXXX` 与 `\/` 是否还原；粘贴 URL 参数、XML 或 YAML 转换后写在右侧。Prettier 内置于页面，不需要 Node，不联网，复制由宿主执行。
+
+同一个页面也是设置窗口里的 JSON 菜单页（`menus[]`）：没有条目时它开在编辑器上，从输入开始工作。
 
 The manifest's `surface.match` is also an eligibility gate (`minScore: 2`): the editor is offered only for a body that starts with `{` or `[`, so plain prose, CSV and other text clips no longer see it in the picker or as the double-click default.
 
