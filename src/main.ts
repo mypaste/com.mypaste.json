@@ -719,10 +719,27 @@ function resultText(value: unknown): string {
 
 const KIND_LABEL: Record<PasteKind, string> = {
   json: "JSON",
+  jsonp: "JSONP",
   "url-params": "URL 参数",
   xml: "XML",
   yaml: "YAML",
 };
+
+/**
+ * The grammar an unconverted paste is coloured with. The right pane is a code
+ * pane like the left one: text that is not convertible is still shown in the
+ * language it is written in, so a JSON value or a JSONP call keeps its colour
+ * instead of falling back to plain ink.
+ */
+function pasteLanguage(text: string): Language {
+  if (readJsonDocument(text).jsonp !== null) return "json";
+  try {
+    parseJson(text);
+    return "json";
+  } catch {
+    return "plain";
+  }
+}
 
 function shapeResult(text: string): string {
   return preserveEscapes ? escapeNonAscii(text) : decodeEscapes(text);
@@ -757,8 +774,8 @@ async function handlePaste(text: string): Promise<void> {
 
   const reason = attempt.status === "failed"
     ? `识别为 ${KIND_LABEL[attempt.kind]}，但转换失败：${attempt.message}`
-    : "不是可识别的 JSON、URL 参数、XML 或 YAML";
-  pasted = { title: "粘贴内容", text, language: "plain" };
+    : "不是可识别的 JSON、JSONP、URL 参数、XML 或 YAML";
+  pasted = { title: "粘贴内容", text, language: pasteLanguage(text) };
   applyPaste();
   setStatus(`${reason}；粘贴内容原样放在右侧。`);
 }
