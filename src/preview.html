@@ -310,6 +310,31 @@
     .doc-mode { padding: 0 7px; }
     .doc-mode span { display: none; }
   }
+  /*
+   * A panel narrower than the toolbar's one-row floor wraps instead of
+   * scrolling: the tools drop to their own band and wrap among themselves, so
+   * the page never grows a horizontal scrollbar and the two margins stay the
+   * same. The metadata line gives its room to the title and the tools; the
+   * title truncates, and every tool keeps its place in the row.
+   */
+  @media (max-width: 620px) {
+    .doc-head {
+      flex-wrap: wrap;
+      height: auto;
+      min-height: 46px;
+      padding: 8px 10px;
+      row-gap: 6px;
+    }
+    .doc-meta { display: none; }
+    .doc-id { flex: 1 1 60px; min-width: 60px; padding-right: 0; }
+    .doc-actions {
+      flex: 1 1 auto;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      row-gap: 6px;
+      margin-left: 0;
+    }
+  }
 
   .filter-root {
     display: flex;
@@ -588,6 +613,9 @@
     align-items: center;
     justify-content: space-between;
     gap: 12px;
+    /* The line is advice, not content: it may ellipsize, never widen the page. */
+    min-width: 0;
+    overflow: hidden;
     min-height: 26px;
     padding: 4px 16px;
     border-top: 1px solid var(--line);
