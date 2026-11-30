@@ -1,6 +1,6 @@
 # JSON 编辑器
 
-MyPaste extension `com.mypaste.json` (version `3.11.6`).
+MyPaste extension `com.mypaste.json` (version `3.11.7`).
 
 只在正文是 JSON（含 JSONP 的 `回调名(JSON)` 调用）时出现的 JSON 编辑器：打开首先是格式化后的结果——带行号与语法高亮、可直接编辑；「树视图」把它画成可折叠的树，「原始数据」打开左右对照，再按一次打开的分栏回到结果。对照不再把页面撑宽，长行在栏内换行。美化、压缩、折叠、XML、TypeScript 与复制齐全；「保留转义」开关决定结果里 `\uXXXX` 与 `\/` 是否还原；粘贴 JSON、JSONP、URL 参数、XML 或 YAML 转换后写在右侧，认不出的文本也按它自己的语法上色。Prettier 内置于页面，不需要 Node，不联网，复制由宿主执行。
 

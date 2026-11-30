@@ -91,7 +91,17 @@
   html, body { margin: 0; height: 100%; }
   body {
     display: grid;
+    /*
+     * The sheet is the window: its one column is bounded by the page, never
+     * sized by the head's content. An auto column takes the head's max-content
+     * width, so a long title or metadata line used to widen the whole document
+     * and give it a horizontal scrollbar with an unpainted strip beside it.
+     * Bounded here, the title and the metadata line ellipsize instead, and the
+     * page itself never scrolls — the panes own their scrollers.
+     */
+    grid-template-columns: minmax(0, 1fr);
     grid-template-rows: auto minmax(0, 1fr) auto;
+    overflow: hidden;
     background: var(--bg);
     color: var(--ink);
     font: 13px/1.5 var(--mp-font-body, -apple-system, "PingFang SC", "Hiragino Sans GB", sans-serif);
