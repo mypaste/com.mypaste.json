@@ -940,3 +940,109 @@ bridge.onMenu(() => {
   summary.textContent = "未命名";
   setStatus("粘贴或输入 JSON；复制结果会记成一条新记录。");
 });
+
+/**
+ * What this page carries into a detached window (D-1252): the entry the
+ * reader is working on and the view choices made around it. The invoked item,
+ * the theme and the stored settings stay with the host and are never part of
+ * it; a paste's clipboard conversion is not reader state either.
+ */
+interface Draft {
+  v: 1;
+  text: string;
+  view: View;
+  folded: boolean;
+  preserveEscapes: boolean;
+  wrapping: boolean;
+  filter: string;
+  action: ActionName | null;
+}
+
+/** This page's own ceilings, so a carried value cannot outgrow the page. */
+const MAX_DRAFT_TEXT = 4_000_000;
+const MAX_DRAFT_FILTER = 4_000;
+
+const ACTION_NAMES: readonly ActionName[] = ["format", "minify", "xml", "typescript", "filter"];
+const VIEWS: readonly View[] = ["code", "tree", "data"];
+
+/** The current working state, or `null` when there is nothing worth carrying. */
+function draftState(): Draft | null {
+  const untouched = editor.value === "" && view === "code" && !folded &&
+    !preserveEscapes && wrapping && filter.value === "" && active === null;
+  if (untouched) return null;
+  if (editor.value.length > MAX_DRAFT_TEXT || filter.value.length > MAX_DRAFT_FILTER) {
+    // A draft the page would refuse to read is worse than none: leave it.
+    return null;
+  }
+  return {
+    v: 1,
+    text: editor.value,
+    view,
+    folded,
+    preserveEscapes,
+    wrapping,
+    filter: filter.value,
+    action: active,
+  };
+}
+
+/**
+ * Reads a carried draft, or `null` when it is not this page's shape. The host
+ * is only a carrier, so the value is untrusted: every field must be the right
+ * type and within this page's own limits, or the page stays exactly as it was.
+ */
+function parseDraft(value: unknown): Draft | null {
+  if (typeof value !== "object" || value === null) return null;
+  const record = value as Record<string, unknown>;
+  if (record.v !== 1) return null;
+  const { text, view, folded, preserveEscapes, wrapping, filter, action } = record;
+  if (typeof text !== "string" || text.length > MAX_DRAFT_TEXT) return null;
+  if (typeof view !== "string" || !VIEWS.includes(view as View)) return null;
+  if (typeof folded !== "boolean" || typeof preserveEscapes !== "boolean" ||
+    typeof wrapping !== "boolean") return null;
+  if (typeof filter !== "string" || filter.length > MAX_DRAFT_FILTER) return null;
+  if (action !== null && (typeof action !== "string" ||
+    !ACTION_NAMES.includes(action as ActionName))) {
+    return null;
+  }
+  return {
+    v: 1,
+    text,
+    view: view as View,
+    folded,
+    preserveEscapes,
+    wrapping,
+    filter,
+    action: action as ActionName | null,
+  };
+}
+
+/**
+ * Restores a carried draft from its own data (D-1252): the panes and their
+ * settings are set directly, then the result is derived again from the entry.
+ * No runtime is asked to redo the work, and no host message is sent.
+ */
+async function applyDraft(draft: Draft): Promise<void> {
+  cancelPreview();
+  setWrapping(draft.wrapping);
+  setPreserveEscapes(draft.preserveEscapes);
+  filter.value = draft.filter;
+  setEditor(draft.text);
+  hideOutput();
+  clearWhenEmpty();
+  if (draft.action === null) {
+    // Nothing was derived in the old window either; the entry and its view
+    // are all there was to carry.
+    setView(draft.view);
+    return;
+  }
+  await applyAction(draft.action);
+  setView(draft.view);
+  if (draft.folded) applyFold();
+}
+
+bridge.setDraftProvider(draftState);
+bridge.onDraft((value) => {
+  const draft = parseDraft(value);
+  if (draft !== null) void applyDraft(draft);
+});
