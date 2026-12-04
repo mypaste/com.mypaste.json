@@ -35,6 +35,12 @@ Copyright © James Long and contributors) — its standalone build with the babe
 and estree plugins — for JSON formatting. The license text sits in the head of
 `src/preview.html`, because the generated page is the whole archive.
 
+## 致谢
+
+页面内置 Prettier 3.6.2 及其 babel、estree 插件（MIT）：https://github.com/prettier/prettier 。排版全在本地完成，不需要 Node。
+
+窗口、主题与剪贴板由 MyPaste 宿主提供：https://github.com/mypaste 。
+
 ## License
 
 MIT. See [LICENSE](LICENSE).
